@@ -1,0 +1,5 @@
+# OpenCode Provider Manager has no third-party dependencies.
+# It uses only the Python standard library (tkinter, json, pathlib, etc.).
+#
+# Development / building only:
+# pyinstaller>=6.0
