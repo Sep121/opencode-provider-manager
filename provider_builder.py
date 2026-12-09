@@ -32,7 +32,20 @@ import re
 from typing import Any, Iterable
 
 OPENAI_COMPATIBLE_PACKAGE = "@ai-sdk/openai-compatible"
+OPENAI_PACKAGE = "@ai-sdk/openai"
 SCHEMA_URL = "https://opencode.ai/config.json"
+
+# OpenCode 2.x selects the wire protocol from the provider ``package``.  Only
+# packages that map to the OpenAI Responses API will POST to /v1/responses;
+# ``@ai-sdk/openai-compatible`` always uses /v1/chat/completions.
+# Verified by capturing live requests against a local mock server.
+API_CHAT = "Chat Completions (/v1/chat/completions)"
+API_RESPONSES = "Responses API (/v1/responses)"
+
+API_SHAPES = {
+    API_CHAT: OPENAI_COMPATIBLE_PACKAGE,
+    API_RESPONSES: OPENAI_PACKAGE,
+}
 
 AUTH_BEARER = "Authorization: Bearer"
 AUTH_X_API_KEY = "x-api-key"
@@ -128,6 +141,7 @@ def build_provider_entry(
     auth_method: str,
     models: Iterable[tuple[str, str]],
     custom_header_name: str | None = None,
+    api_shape: str = API_CHAT,
 ) -> dict[str, Any]:
     """Build one entry for ``providers.<provider_id>``."""
     provider_id = (provider_id or "").strip()
@@ -135,7 +149,7 @@ def build_provider_entry(
 
     return {
         "name": (display_name or "").strip() or provider_id,
-        "package": OPENAI_COMPATIBLE_PACKAGE,
+        "package": API_SHAPES.get(api_shape, OPENAI_COMPATIBLE_PACKAGE),
         "settings": {"baseURL": base_url},
         "headers": build_auth_headers(api_key, auth_method, custom_header_name),
         "models": build_model_entries(models, provider_id),

@@ -103,6 +103,7 @@ class ProviderManagerApp:
         self.show_key_var = tk.BooleanVar(value=False)
         self.auth_method_var = tk.StringVar(value=provider_builder.AUTH_BEARER)
         self.custom_header_var = tk.StringVar()
+        self.api_shape_var = tk.StringVar(value=provider_builder.API_CHAT)
         self.config_path_var = tk.StringVar(value=str(config_manager.default_config_path()))
         self.default_model_var = tk.StringVar()
         self.status_var = tk.StringVar(value="Ready.")
@@ -261,6 +262,30 @@ class ProviderManagerApp:
         )
         self.custom_header_entry = ttk.Entry(card, textvariable=self.custom_header_var)
         self.custom_header_entry.grid(row=row, column=1, sticky="ew", pady=(8, 0))
+        row += 1
+
+        # API type: determines which endpoint OpenCode calls.
+        ttk.Label(card, text="API type *", style="Card.TLabel").grid(
+            row=row, column=0, sticky="nw", pady=(10, 0), padx=(0, 10)
+        )
+        shape_box = ttk.Frame(card, style="Card.TFrame")
+        shape_box.grid(row=row, column=1, sticky="ew", pady=(10, 0))
+        shape_box.columnconfigure(0, weight=1)
+        self.api_shape_combo = ttk.Combobox(
+            shape_box,
+            textvariable=self.api_shape_var,
+            values=list(provider_builder.API_SHAPES),
+            state="readonly",
+        )
+        self.api_shape_combo.grid(row=0, column=0, sticky="ew")
+        ttk.Label(
+            shape_box,
+            text=(
+                "Use Responses API if the provider rejects /chat/completions "
+                "(error mentioning /v1/responses)."
+            ),
+            style="Muted.TLabel",
+        ).grid(row=1, column=0, sticky="w", pady=(2, 0))
 
     # ---- Section B ----
     def _build_models_section(self) -> None:
@@ -612,6 +637,7 @@ class ProviderManagerApp:
             auth_method=self.auth_method_var.get(),
             models=self.collect_models(),
             custom_header_name=self.custom_header_var.get(),
+            api_shape=self.api_shape_var.get(),
         )
 
     def build_merged_config(self) -> tuple[dict[str, Any], Any, str]:
@@ -848,6 +874,7 @@ class ProviderManagerApp:
         self.api_key_var.set("")
         self.custom_header_var.set("")
         self.auth_method_var.set(provider_builder.AUTH_BEARER)
+        self.api_shape_var.set(provider_builder.API_CHAT)
         self.default_model_var.set("")
         self.show_key_var.set(False)
         self.api_key_entry.configure(show="\u2022")

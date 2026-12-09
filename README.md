@@ -9,6 +9,7 @@ providers to an OpenCode `opencode.json` file without hand-editing JSON.
 ## Features
 
 - Add or update a provider with a base URL, API key and auth header.
+- Choose the API type: Chat Completions or the Responses API.
 - Up to 30 models per provider, each with a display name and model ID.
 - Live JSON preview with the API key masked by default.
 - **Never overwrites your config** - existing providers, agents, permissions,
@@ -27,10 +28,28 @@ binary actually accepts:
 | What | Correct field |
 | --- | --- |
 | Provider block | `providers` (top level) |
-| Provider package | `package: "@ai-sdk/openai-compatible"` |
+| Provider package | `package` - see [API type](#api-type-chat-completions-vs-responses) |
 | Base URL | `settings.baseURL` |
 | Credentials | `headers` |
 | Model identifier | `modelID` |
+
+### API type: Chat Completions vs Responses
+
+OpenCode 2.x decides which endpoint to call from the provider `package`. Some
+upstreams have disabled the legacy Chat Completions endpoint and only accept the
+Responses API, returning an error like:
+
+> 本站已停用 /v1/chat/completions 接口，请改用 /v1/responses
+
+Pick the matching option in the app's **API type** dropdown:
+
+| App selection | `package` | Endpoint called |
+| --- | --- | --- |
+| Chat Completions | `@ai-sdk/openai-compatible` | `/v1/chat/completions` |
+| Responses API | `@ai-sdk/openai` | `/v1/responses` |
+
+This mapping was confirmed by pointing each package at a local mock HTTP server
+and capturing the request path OpenCode actually used.
 
 Generated output looks like this:
 
@@ -93,10 +112,14 @@ The result is `dist/OpenCodeProviderManager.exe`.
    - `Authorization: Bearer` - sends `Authorization: Bearer <key>`
    - `x-api-key` - sends `x-api-key: <key>`
    - `Custom Header` - sends `<your header name>: <key>`
-4. Add models. The display name is shown in OpenCode; the model ID is what the
+4. Choose an **API type**:
+   - `Chat Completions` - for most OpenAI-compatible endpoints.
+   - `Responses API` - if the provider rejects `/chat/completions` and asks for
+     `/v1/responses`.
+5. Add models. The display name is shown in OpenCode; the model ID is what the
    API receives.
-5. Click **Preview JSON** to review the merged result.
-6. Click **Add / Update Provider**. If the provider already exists you are asked
+6. Click **Preview JSON** to review the merged result.
+7. Click **Add / Update Provider**. If the provider already exists you are asked
    to confirm first.
 
 ## Project layout

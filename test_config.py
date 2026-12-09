@@ -32,7 +32,8 @@ EXISTING_CONFIG = {
 }
 
 
-def sample_entry(provider_id="manageit", auth=pb.AUTH_BEARER, models=None, key="sk-test"):
+def sample_entry(provider_id="manageit", auth=pb.AUTH_BEARER, models=None, key="sk-test",
+                 api_shape=pb.API_CHAT):
     return pb.build_provider_entry(
         provider_id=provider_id,
         display_name="ManageIt API",
@@ -40,6 +41,7 @@ def sample_entry(provider_id="manageit", auth=pb.AUTH_BEARER, models=None, key="
         api_key=key,
         auth_method=auth,
         models=models or [("Nemotron 3.5 Lightning Free", "manageit/nemotron-3.5-lightning:free")],
+        api_shape=api_shape,
     )
 
 
@@ -255,6 +257,22 @@ class TestOpenCodeCompatibility(unittest.TestCase):
         for model in entry["models"].values():
             self.assertIn("modelID", model)
             self.assertNotIn("id", model)
+
+    def test_chat_completions_package_is_default(self):
+        self.assertEqual(sample_entry()["package"], pb.OPENAI_COMPATIBLE_PACKAGE)
+        self.assertEqual(pb.OPENAI_COMPATIBLE_PACKAGE, "@ai-sdk/openai-compatible")
+
+    def test_responses_api_package(self):
+        entry = sample_entry(api_shape=pb.API_RESPONSES)
+        # Only @ai-sdk/openai routes to /v1/responses in OpenCode 2.x.
+        self.assertEqual(entry["package"], "@ai-sdk/openai")
+
+    def test_api_shape_mapping_is_complete(self):
+        self.assertEqual(
+            set(pb.API_SHAPES), {pb.API_CHAT, pb.API_RESPONSES}
+        )
+        for package in pb.API_SHAPES.values():
+            self.assertTrue(package.startswith("@ai-sdk/"))
 
     def test_no_environment_variable_placeholders(self):
         entry = sample_entry()
