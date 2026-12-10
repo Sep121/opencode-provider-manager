@@ -3,8 +3,9 @@
 A small Windows desktop app (Python) for adding custom OpenAI-compatible
 providers to an OpenCode `opencode.json` file without hand-editing JSON.
 
-Two front-ends share the same logic: a Tkinter one (`main.py`) and a pyFLTK one
-(`main_fltk.py`). Both behave identically and read the same settings file.
+Three front-ends share the same logic: a Tkinter one (`main.py`), a pyFLTK one
+(`main_fltk.py`) and a PySide6/Qt one (`main_qt.py`). All behave identically and
+read the same settings file.
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-lightgrey)
@@ -135,6 +136,38 @@ Notes:
 - `main.py` (Tkinter) stays the default entry point; the FLTK build is fully
   independent and can ship side by side.
 
+## Qt (PySide6) version
+
+`main_qt.py` is a third front-end built on **PySide6** (`pip install PySide6`).
+It mirrors the Tkinter UI screen for screen and reuses `config_manager.py`,
+`provider_builder.py` and `validators.py` unchanged, so validation, merging,
+backups and atomic writes are identical.
+
+```bash
+python -m pip install PySide6
+python main_qt.py
+```
+
+Build it with the committed spec:
+
+```bash
+pyinstaller --noconfirm --clean OpenCodeProviderManagerQt.spec
+```
+
+The result is `dist/OpenCodeProviderManagerQt.exe`.
+
+Notes:
+
+- Qt 6 ships wheels for CPython 3.10-3.14 on Windows; PySide6 is the official
+  Qt for Python binding (LGPL).
+- The light/dark palette lives in `qt_theme.py`: one generated style sheet plus
+  an application `QPalette`, so native message boxes, the file chooser and
+  placeholder text follow the theme too. The combo-box chevron is painted by a
+  small `QComboBox` subclass because a style sheet hides Qt's native arrow.
+- The window sizes itself to the content, like the Tkinter build; with many
+  model rows the card area scrolls.
+- The Qt build is fully independent of the other two and can ship side by side.
+
 ## Usage
 
 1. Launch the app. The config path defaults to
@@ -162,11 +195,15 @@ gui.py                Tkinter interface and preview window
 main_fltk.py          pyFLTK entry point
 fltk_gui.py           pyFLTK interface and preview window
 fltk_theme.py         light and dark palettes for FLTK widgets
+main_qt.py            PySide6 entry point
+qt_gui.py             PySide6 interface and preview dialog
+qt_theme.py           light and dark palettes and style sheet for Qt
 config_manager.py     read / merge / backup / atomic write
 provider_builder.py   builds provider entries and auth headers
 validators.py         input validation rules
 styles.py             light and dark ttk themes
 OpenCodeProviderManagerFLTK.spec  PyInstaller spec for the FLTK build
+OpenCodeProviderManagerQt.spec    PyInstaller spec for the Qt build
 test_config.py        unit tests
 ```
 

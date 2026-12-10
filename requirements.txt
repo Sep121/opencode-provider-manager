@@ -4,5 +4,8 @@
 # The pyFLTK front-end (main_fltk.py) needs pyFLTK:
 # pyfltk>=1.4
 #
+# The PySide6 front-end (main_qt.py) needs Qt for Python:
+# PySide6>=6.6
+#
 # Development / building only:
 # pyinstaller>=6.0
