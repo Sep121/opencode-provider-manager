@@ -1,5 +1,8 @@
-# OpenCode Provider Manager has no third-party dependencies.
+# The Tkinter front-end (main.py) has no third-party dependencies.
 # It uses only the Python standard library (tkinter, json, pathlib, etc.).
+#
+# The pyFLTK front-end (main_fltk.py) needs pyFLTK:
+# pyfltk>=1.4
 #
 # Development / building only:
 # pyinstaller>=6.0

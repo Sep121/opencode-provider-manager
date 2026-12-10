@@ -1,7 +1,10 @@
 # OpenCode Provider Manager
 
-A small Windows desktop app (Python + Tkinter) for adding custom OpenAI-compatible
+A small Windows desktop app (Python) for adding custom OpenAI-compatible
 providers to an OpenCode `opencode.json` file without hand-editing JSON.
+
+Two front-ends share the same logic: a Tkinter one (`main.py`) and a pyFLTK one
+(`main_fltk.py`). Both behave identically and read the same settings file.
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-lightgrey)
@@ -103,6 +106,35 @@ pyinstaller --noconfirm --clean --onefile --windowed \
 
 The result is `dist/OpenCodeProviderManager.exe`.
 
+## FLTK version
+
+`main_fltk.py` is a second front-end built on **pyFLTK** (`pip install pyfltk`).
+It mirrors the Tkinter UI screen for screen and reuses `config_manager.py`,
+`provider_builder.py` and `validators.py` unchanged, so validation, merging,
+backups and atomic writes are identical.
+
+```bash
+python -m pip install pyfltk
+python main_fltk.py
+```
+
+Build it with the committed spec (bundles the FLTK DLLs):
+
+```bash
+pyinstaller --noconfirm --clean OpenCodeProviderManagerFLTK.spec
+```
+
+The result is `dist/OpenCodeProviderManagerFLTK.exe`.
+
+Notes:
+
+- pyFLTK 1.4.x ships wheels for CPython 3.10-3.14 on Windows.
+- FLTK has no style engine, so the light/dark palette is applied widget by
+  widget (`fltk_theme.py`); native message boxes and the file chooser keep the
+  operating system look.
+- `main.py` (Tkinter) stays the default entry point; the FLTK build is fully
+  independent and can ship side by side.
+
 ## Usage
 
 1. Launch the app. The config path defaults to
@@ -125,12 +157,16 @@ The result is `dist/OpenCodeProviderManager.exe`.
 ## Project layout
 
 ```
-main.py               entry point and Python version check
+main.py               Tkinter entry point and Python version check
 gui.py                Tkinter interface and preview window
+main_fltk.py          pyFLTK entry point
+fltk_gui.py           pyFLTK interface and preview window
+fltk_theme.py         light and dark palettes for FLTK widgets
 config_manager.py     read / merge / backup / atomic write
 provider_builder.py   builds provider entries and auth headers
 validators.py         input validation rules
 styles.py             light and dark ttk themes
+OpenCodeProviderManagerFLTK.spec  PyInstaller spec for the FLTK build
 test_config.py        unit tests
 ```
 
