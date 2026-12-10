@@ -10,6 +10,8 @@ __pycache__/
 build/
 dist/
 *.spec
+!OpenCodeProviderManager.spec
+!OpenCodeProviderManagerFLTK.spec
 
 # Virtual environments
 .venv/
@@ -19,6 +21,7 @@ env/
 # Local editor / OS noise
 .vscode/
 .idea/
+.zcode/
 Thumbs.db
 desktop.ini
 .DS_Store
