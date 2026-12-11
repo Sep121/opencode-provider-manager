@@ -4,5 +4,8 @@
 # The pyFLTK front-end (main_fltk.py) needs pyFLTK:
 # pyfltk>=1.4
 #
+# The Dear PyGui front-end (main_pygui.py) needs Dear PyGui:
+# dearpygui>=2.3
+#
 # Development / building only:
 # pyinstaller>=6.0

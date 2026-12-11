@@ -3,8 +3,9 @@
 A small Windows desktop app (Python) for adding custom OpenAI-compatible
 providers to an OpenCode `opencode.json` file without hand-editing JSON.
 
-Two front-ends share the same logic: a Tkinter one (`main.py`) and a pyFLTK one
-(`main_fltk.py`). Both behave identically and read the same settings file.
+Three front-ends share the same logic: a Tkinter one (`main.py`), a pyFLTK one
+(`main_fltk.py`) and a Dear PyGui one (`main_pygui.py`). All behave identically
+and read the same settings file.
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-lightgrey)
@@ -135,6 +136,39 @@ Notes:
 - `main.py` (Tkinter) stays the default entry point; the FLTK build is fully
   independent and can ship side by side.
 
+## Dear PyGui version
+
+`main_pygui.py` is a third front-end built on **Dear PyGui** (immediate-mode,
+GPU-rendered). It mirrors the Tkinter UI screen for screen and reuses
+`config_manager.py`, `provider_builder.py` and `validators.py` unchanged, so
+validation, merging, backups and atomic writes are identical.
+
+```bash
+python -m pip install dearpygui
+python main_pygui.py
+```
+
+Build it with the committed spec (bundles the Dear PyGui binaries):
+
+```bash
+pyinstaller --noconfirm --clean OpenCodeProviderManagerPyGui.spec
+```
+
+The result is `dist/OpenCodeProviderManagerPyGui.exe`.
+
+Notes:
+
+- Dear PyGui 2.3.x ships wheels for CPython 3.10-3.14 on Windows.
+- Dear PyGui is immediate-mode, so there are no native dialogs: errors,
+  confirmations and the JSON preview are Dear PyGui modal windows, and the file
+  picker is Dear PyGui's built-in `file_dialog`. Confirmation flows are
+  callback-based instead of blocking.
+- The light/dark palette lives in `pygui_theme.py` as ImGui theme registries
+  (global theme plus per-item accent/danger button themes); fonts are Segoe UI
+  and Consolas loaded from the Windows font directory.
+- The card area scrolls when the window is shorter than the content.
+- This build is fully independent of the other two and can ship side by side.
+
 ## Usage
 
 1. Launch the app. The config path defaults to
@@ -162,11 +196,15 @@ gui.py                Tkinter interface and preview window
 main_fltk.py          pyFLTK entry point
 fltk_gui.py           pyFLTK interface and preview window
 fltk_theme.py         light and dark palettes for FLTK widgets
+main_pygui.py         Dear PyGui entry point
+pygui_gui.py          Dear PyGui interface, modal dialogs and preview
+pygui_theme.py        light and dark ImGui themes and fonts
 config_manager.py     read / merge / backup / atomic write
 provider_builder.py   builds provider entries and auth headers
 validators.py         input validation rules
 styles.py             light and dark ttk themes
-OpenCodeProviderManagerFLTK.spec  PyInstaller spec for the FLTK build
+OpenCodeProviderManagerFLTK.spec   PyInstaller spec for the FLTK build
+OpenCodeProviderManagerPyGui.spec  PyInstaller spec for the Dear PyGui build
 test_config.py        unit tests
 ```
 

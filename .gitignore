@@ -12,6 +12,7 @@ dist/
 *.spec
 !OpenCodeProviderManager.spec
 !OpenCodeProviderManagerFLTK.spec
+!OpenCodeProviderManagerPyGui.spec
 
 # Virtual environments
 .venv/
